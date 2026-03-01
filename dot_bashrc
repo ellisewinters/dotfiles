@@ -1,0 +1,47 @@
+# ~/.bashrc
+
+# 1. Safety & Performance
+[ -z "$PS1" ] && return # Don't run for non-interactive shells
+shopt -s checkwinsize histappend nocaseglob
+set -o noclobber
+
+# 2. Path Management Helper
+add_to_path() {
+    if [ -d "$1" ] && [[ ":$PATH:" != *":$1:"* ]]; then
+        export PATH="$1:$PATH"
+    fi
+}
+
+# 3. Environment Variables
+# Set preferred editor for local and remote sessions.
+if [[ -n $SSH_CONNECTION ]]; then
+    export EDITOR='nano'          # remote → nano
+elif command -v micro > /dev/null; then
+    export EDITOR='micro'         # local → micro
+elif command -v nano > /dev/null; then
+    export EDITOR='nano'          # local → nano
+else
+    export EDITOR='vim'           # fallback → vim
+fi
+
+export HISTCONTROL=ignoreboth
+export HISTSIZE=4096
+export HISTFILESIZE=16384
+export HISTTIMEFORMAT="%Y-%m-%d %H:%M:%S "
+
+# 4. Colors & Prompt
+export CLICOLOR=1
+if [ -x /usr/bin/dircolors ]; then
+    test -r "$HOME/.dircolors" && eval "$(dircolors -b "$HOME/.dircolors")" || eval "$(dircolors -b)"
+fi
+
+# Simple, clean prompt (Green User@Host, Blue Path)
+PS1='\[\e[32m\]\u@\h\[\e[0m\]:\[\e[34m\]\w\[\e[0m\]\$ '
+
+# 5. Modularization (Keep your extras separate)
+[ -f "$HOME/.bash_aliases" ] && . "$HOME/.bash_aliases"
+[ -f "$HOME/.bash_functions" ] && . "$HOME/.bash_functions"
+
+# 6. Final Clean PATHs
+add_to_path "/usr/local/sbin"
+add_to_path "/run/current-system/sw/bin"
